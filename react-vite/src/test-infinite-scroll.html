@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Scroll Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .product-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: white;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .sentinel {
+            height: 20px;
+            background: #f0f0f0;
+            margin: 20px 0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 12px;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Infinite Scroll Test</h1>
+        <div class="stats">
+            <p>This is a test page to verify infinite scroll functionality.</p>
+            <p>Scroll down to see more products load automatically.</p>
+        </div>
+        
+        <div id="products-container">
+            <!-- Products will be loaded here -->
+        </div>
+        
+        <div class="sentinel" id="sentinel">
+            Scroll sentinel - more products load when this becomes visible
+        </div>
+        
+        <div class="loading" id="loading" style="display: none;">
+            Loading more products...
+        </div>
+    </div>
+
+    <script>
+        // Simulate infinite scroll functionality
+        let currentPage = 1;
+        const pageSize = 5;
+        const totalProducts = 50;
+        let isLoading = false;
+
+        function createProductCard(index) {
+            return `
+                <div class="product-card">
+                    <h3>Product ${index}</h3>
+                    <p>This is product number ${index}. It has some description and details.</p>
+                    <p><strong>Price:</strong> $${(Math.random() * 1000 + 100).toFixed(2)}</p>
+                    <p><strong>Stock:</strong> ${Math.floor(Math.random() * 100)} units</p>
+                </div>
+            `;
+        }
+
+        function loadProducts(page) {
+            if (isLoading) return;
+            
+            isLoading = true;
+            document.getElementById('loading').style.display = 'block';
+            
+            // Simulate API delay
+            setTimeout(() => {
+                const startIndex = (page - 1) * pageSize + 1;
+                const endIndex = Math.min(startIndex + pageSize - 1, totalProducts);
+                
+                for (let i = startIndex; i <= endIndex; i++) {
+                    const productCard = createProductCard(i);
+                    document.getElementById('products-container').insertAdjacentHTML('beforeend', productCard);
+                }
+                
+                isLoading = false;
+                document.getElementById('loading').style.display = 'none';
+                
+                if (endIndex >= totalProducts) {
+                    document.getElementById('sentinel').innerHTML = 'All products loaded!';
+                    document.getElementById('sentinel').style.background = '#d4edda';
+                    document.getElementById('sentinel').style.color = '#155724';
+                }
+            }, 1000);
+        }
+
+        // Intersection Observer for infinite scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !isLoading && currentPage * pageSize < totalProducts) {
+                    currentPage++;
+                    loadProducts(currentPage);
+                }
+            });
+        }, {
+            root: null,
+            rootMargin: '100px',
+            threshold: 0.1
+        });
+
+        // Start observing the sentinel
+        observer.observe(document.getElementById('sentinel'));
+
+        // Load initial products
+        loadProducts(1);
+    </script>
+</body>
+</html>
